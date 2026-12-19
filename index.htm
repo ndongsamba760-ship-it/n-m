@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MY TASKS</title>
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #101827;
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 500px;
+    background: #1c293b;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 10px;
+    color: #60a5fa;
+    font-size: 32px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #9ca3af;
+    margin-bottom: 30px;
+}
+
+.input-group {
+    display: flex;
+    gap: 10px;
+}
+
+input {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    outline: none;
+    font-size: 15px;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-weight: bold;
+}
+
+.add-btn {
+    background: #3b82f6;
+    color: rgb(18, 117, 156);
+}
+
+.add-btn:hover {
+    background: #2563eb;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-between;
+    margin: 25px 0;
+    color: #9ca3af;
+    font-size: 14px;
+}
+
+ul {
+    list-style: none;
+}
+
+li {
+    background: #29394f;
+    padding: 15px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.task-text {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.completed {
+    text-decoration: line-through;
+    opacity: 0.5;
+}
+
+.actions {
+    display: flex;
+    gap: 5px;
+}
+
+.check-btn {
+    background: #16a34a;
+    color: white;
+}
+
+.delete-btn {
+    background: #dc2626;
+    color: white;
+}
+
+.empty {
+    text-align: center;
+    color: #9ca3af;
+    margin-top: 25px;
+}
+
+.footer {
+    text-align: center;
+    color: #64748b;
+    margin-top: 30px;
+    font-size: 12px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>MY TASKS</h1>
+
+    <p class="subtitle">Organise ta journée efficacement.</p>
+
+    <div class="input-group">
+
+        <input
+            type="text"
+            id="taskInput"
+            placeholder="Ajouter une nouvelle tâche..."
+        >
+
+        <button class="add-btn" onclick="addTask()">
+            Ajouter
+        </button>
+
+    </div>
+
+    <div class="stats">
+
+        <span id="total">0 tâche</span>
+
+        <span id="done">0 terminée</span>
+
+    </div>
+
+    <ul id="taskList"></ul>
+
+    <p class="empty" id="empty">
+        Aucune tâche pour le moment.
+    </p>
+
+    <div class="footer">
+        MY TASKS © 2026 - Mon premier projet
+    </div>
+
+</div>
+
+<script>
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function saveTasks() {
+
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+
+}
+
+function addTask() {
+
+    let input = document.getElementById("taskInput");
+
+    let text = input.value.trim();
+
+    if (text === "") {
+
+        alert("Écris d'abord une tâche !");
+
+        return;
+
+    }
+
+    tasks.push({
+
+        id: Date.now(),
+
+        text: text,
+
+        completed: false
+
+    });
+
+    input.value = "";
+
+    saveTasks();
+
+    displayTasks();
+
+}
+
+function toggleTask(id) {
+
+    tasks = tasks.map(task => {
+
+        if (task.id === id) {
+
+            task.completed = !task.completed;
+
+        }
+
+        return task;
+
+    });
+
+    saveTasks();
+
+    displayTasks();
+
+}
+
+function deleteTask(id) {
+
+    tasks = tasks.filter(task => task.id !== id);
+
+    saveTasks();
+
+    displayTasks();
+
+}
+
+function displayTasks() {
+
+    let list = document.getElementById("taskList");
+
+    list.innerHTML = "";
+
+    tasks.forEach(task => {
+
+        let li = document.createElement("li");
+
+        let text = document.createElement("span");
+
+        text.className = "task-text";
+
+        text.textContent = task.text;
+
+        if (task.completed) {
+
+            text.classList.add("completed");
+
+        }
+
+        let actions = document.createElement("div");
+
+        actions.className = "actions";
+
+        let check = document.createElement("button");
+
+        check.className = "check-btn";
+
+        check.textContent = task.completed ? "↩" : "✓";
+
+        check.onclick = () => toggleTask(task.id);
+
+        let remove = document.createElement("button");
+
+        remove.className = "delete-btn";
+
+        remove.textContent = "✕";
+
+        remove.onclick = () => deleteTask(task.id);
+
+        actions.appendChild(check);
+
+        actions.appendChild(remove);
+
+        li.appendChild(text);
+
+        li.appendChild(actions);
+
+        list.appendChild(li);
+
+    });
+
+    document.getElementById("total").textContent =
+        tasks.length + " tâche(s)";
+
+    document.getElementById("done").textContent =
+        tasks.filter(task => task.completed).length + " terminée(s)";
+
+    document.getElementById("empty").style.display =
+        tasks.length === 0 ? "block" : "none";
+
+}
+
+document.getElementById("taskInput").addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter") {
+
+        addTask();
+
+    }
+
+});
+
+displayTasks();
+
+</script>
+
+</body>
+
+</html>
